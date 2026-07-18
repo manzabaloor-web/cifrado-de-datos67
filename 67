@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Cifrado de Datos en Excel</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-emerald-700 text-white shadow-md py-4 px-6">
+    <div class="max-w-4xl mx-auto flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="bg-emerald-800 p-2 rounded-lg">
+          <i data-lucide="shield-check" class="w-6 h-6 text-emerald-300"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight">ExcelCrypt</h1>
+          <p class="text-xs text-emerald-100">Simulador de Seguridad y Cifrado en Hojas de Cálculo</p>
+        </div>
+      </div>
+      <div class="text-xs bg-emerald-800/60 px-3 py-1.5 rounded-full border border-emerald-500/30 font-medium">
+        Modo: Evaluación de 20 Preguntas
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow max-w-4xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+    
+    <!-- PANTALLA DE BIENVENIDA -->
+    <div id="screen-welcome" class="bg-white rounded-2xl shadow-xl border border-slate-100 p-6 md:p-10 text-center transition-all duration-300">
+      <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6">
+        <i data-lucide="file-key" class="w-10 h-10 text-emerald-600"></i>
+      </div>
+      <h2 class="text-2xl md:text-3xl font-bold text-slate-800 mb-4">¿Qué tanto sabes sobre el Cifrado en Excel?</h2>
+      <p class="text-slate-600 max-w-xl mx-auto mb-8 text-sm md:text-base">
+        Pon a prueba tus conocimientos sobre protección de libros, algoritmos AES, contraseñas de apertura, seguridad de macros (.xlsm), firmas digitales y la protección de hojas contra modificaciones no autorizadas.
+      </p>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mb-8 text-left">
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+          <div class="flex items-center gap-2 text-emerald-700 font-semibold mb-1">
+            <i data-lucide="help-circle" class="w-4 h-4"></i>
+            <span>20 Preguntas</span>
+          </div>
+          <p class="text-xs text-slate-500">Diseñadas para evaluar conceptos teóricos y prácticos avanzados.</p>
+        </div>
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+          <div class="flex items-center gap-2 text-emerald-700 font-semibold mb-1">
+            <i data-lucide="percent" class="w-4 h-4"></i>
+            <span>Estadísticas</span>
+          </div>
+          <p class="text-xs text-slate-500">Resultados instantáneos con porcentajes de aciertos y errores.</p>
+        </div>
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+          <div class="flex items-center gap-2 text-emerald-700 font-semibold mb-1">
+            <i data-lucide="check-square" class="w-4 h-4"></i>
+            <span>Retroalimentación</span>
+          </div>
+          <p class="text-xs text-slate-500">Explicaciones claras para cada opción correcta al finalizar.</p>
+        </div>
+      </div>
+
+      <button onclick="startQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-8 py-3.5 rounded-xl shadow-lg hover:shadow-emerald-600/20 transition-all transform hover:-translate-y-0.5 inline-flex items-center gap-2">
+        <span>Comenzar Evaluación</span>
+        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- PANTALLA DEL CUESTIONARIO -->
+    <div id="screen-quiz" class="hidden bg-white rounded-2xl shadow-xl border border-slate-100 p-6 md:p-8 transition-all duration-300">
+      <!-- Info superior del Quiz -->
+      <div class="flex justify-between items-center mb-4">
+        <span class="text-xs font-semibold text-emerald-700 uppercase tracking-wider bg-emerald-50 px-3 py-1 rounded-full" id="quiz-badge">Pregunta 1 de 20</span>
+        <div class="flex items-center gap-1.5 text-slate-500 text-sm">
+          <i data-lucide="timer" class="w-4 h-4 text-slate-400"></i>
+          <span id="quiz-timer">00:00</span>
+        </div>
+      </div>
+
+      <!-- Barra de progreso -->
+      <div class="w-full bg-slate-100 h-2.5 rounded-full mb-6 overflow-hidden">
+        <div id="progress-bar" class="bg-emerald-600 h-full w-0 transition-all duration-300 rounded-full"></div>
+      </div>
+
+      <!-- Pregunta -->
+      <h3 id="question-text" class="text-lg md:text-xl font-bold text-slate-800 mb-6 leading-snug">
+        Cargando pregunta...
+      </h3>
+
+      <!-- Opciones -->
+      <div id="options-container" class="space-y-3.5 mb-8">
+        <!-- Opciones dinámicas -->
+      </div>
+
+      <!-- Controles de Navegación -->
+      <div class="flex justify-between items-center border-t border-slate-100 pt-6">
+        <button id="btn-prev" onclick="prevQuestion()" class="hidden text-slate-500 hover:text-slate-800 font-medium px-4 py-2 rounded-lg hover:bg-slate-50 flex items-center gap-1.5 transition-colors">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          <span>Anterior</span>
+        </button>
+        <div class="flex-grow"></div>
+        <button id="btn-next" onclick="nextQuestion()" disabled class="w-full sm:w-auto bg-slate-300 text-slate-500 cursor-not-allowed font-semibold px-6 py-3 rounded-xl flex items-center justify-center gap-1.5 transition-all">
+          <span>Siguiente</span>
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- PANTALLA DE RESULTADOS -->
+    <div id="screen-results" class="hidden bg-white rounded-2xl shadow-xl border border-slate-100 p-6 md:p-8 transition-all duration-300">
+      <div class="text-center mb-8">
+        <div id="results-icon-container" class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+          <i id="results-icon" class="w-8 h-8"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-800" id="results-headline">¡Evaluación Completada!</h2>
+        <p class="text-slate-500 text-sm mt-1" id="results-timestamp"></p>
+      </div>
+
+      <!-- Grid de Estadísticas -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100 text-center">
+          <span class="block text-xs font-semibold text-emerald-800 uppercase tracking-wider mb-1">Aciertos</span>
+          <span id="stat-correct" class="text-2xl md:text-3xl font-extrabold text-emerald-700">0</span>
+          <span id="pct-correct" class="block text-xs text-emerald-600 font-medium mt-0.5">0%</span>
+        </div>
+        <div class="p-4 bg-rose-50 rounded-xl border border-rose-100 text-center">
+          <span class="block text-xs font-semibold text-rose-800 uppercase tracking-wider mb-1">Errores</span>
+          <span id="stat-incorrect" class="text-2xl md:text-3xl font-extrabold text-rose-700">0</span>
+          <span id="pct-incorrect" class="block text-xs text-rose-600 font-medium mt-0.5">0%</span>
+        </div>
+        <div class="p-4 bg-blue-50 rounded-xl border border-blue-100 text-center">
+          <span class="block text-xs font-semibold text-blue-800 uppercase tracking-wider mb-1">Tiempo</span>
+          <span id="stat-time" class="text-2xl md:text-3xl font-extrabold text-blue-700">0s</span>
+          <span class="block text-xs text-blue-600 font-medium mt-0.5">Duración total</span>
+        </div>
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200/60 text-center">
+          <span class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Nota Final</span>
+          <span id="stat-score" class="text-2xl md:text-3xl font-extrabold text-slate-800">0.0</span>
+          <span class="block text-xs text-slate-500 font-medium mt-0.5">Escala 1 a 10</span>
+        </div>
+      </div>
+
+      <!-- Barra comparativa visual de rendimiento -->
+      <div class="mb-8">
+        <div class="flex justify-between text-xs text-slate-500 mb-1.5 font-medium">
+          <span>Distribución de Respuestas</span>
+          <span id="bar-summary">0 aciertos / 0 errores</span>
+        </div>
+        <div class="w-full h-4 bg-slate-100 rounded-full flex overflow-hidden">
+          <div id="bar-correct" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+          <div id="bar-incorrect" class="bg-rose-500 h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Botones de Acción -->
+      <div class="flex flex-col sm:flex-row gap-3 justify-center border-t border-slate-100 pt-6">
+        <button onclick="viewReview()" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-900 text-white font-semibold px-6 py-3 rounded-xl transition-all flex items-center justify-center gap-2">
+          <i data-lucide="list-checks" class="w-5 h-5"></i>
+          <span>Revisar Respuestas Detalladas</span>
+        </button>
+        <button onclick="resetQuiz()" class="w-full sm:w-auto border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold px-6 py-3 rounded-xl transition-all flex items-center justify-center gap-2">
+          <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+          <span>Intentar de Nuevo</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- PANTALLA DE REVISIÓN PREGUNTA POR PREGUNTA -->
+    <div id="screen-review" class="hidden bg-white rounded-2xl shadow-xl border border-slate-100 p-6 md:p-8 transition-all duration-300">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+        <div class="flex items-center gap-2">
+          <i data-lucide="eye" class="text-emerald-600 w-6 h-6"></i>
+          <h2 class="text-xl font-bold text-slate-800">Revisión Metódica</h2>
+        </div>
+        <button onclick="backToResults()" class="text-slate-500 hover:text-slate-800 text-sm font-medium flex items-center gap-1 hover:bg-slate-50 px-3 py-1.5 rounded-lg transition-colors">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          <span>Volver a Resultados</span>
+        </button>
+      </div>
+
+      <!-- Contenedor dinámico de preguntas revisadas -->
+      <div id="review-list" class="space-y-6 max-h-[50vh] overflow-y-auto pr-2">
+        <!-- Lista de preguntas -->
+      </div>
+
+      <div class="border-t border-slate-100 pt-6 mt-6 text-center">
+        <button onclick="resetQuiz()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl transition-all inline-flex items-center gap-2 shadow-lg hover:shadow-emerald-600/10">
+          <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+          <span>Comenzar Nueva Prueba</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-slate-100 border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+      <p>&copy; 2026 Simulador ExcelCrypt. Recurso Educativo de Ciberseguridad.</p>
+      <div class="flex gap-4">
+        <span class="hover:text-slate-700">Privacidad Segura</span>
+        <span class="hover:text-slate-700">Sin Datos de Terceros</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lógica de Negocio en JavaScript -->
+  <script>
+    // Banco de Preguntas sobre "Cifrado de datos en Excel"
+    const database = [
+      {
+        id: 1,
+        question: "¿Qué pestaña de la cinta de opciones de Excel contiene la opción oficial para cifrar un archivo con contraseña?",
+        options: [
+          "Pestaña 'Revisar' > sección Proteger",
+          "Pestaña 'Archivo' > sección Información > botón Proteger libro",
+          "Pestaña 'Datos' > sección Herramientas de datos",
+          "Pestaña 'Fórmulas' > sección Auditoría de fórmulas"
+        ],
+        correctIndex: 1,
+        explanation: "La encriptación completa del libro (bloqueo total para lectura) se realiza exclusivamente desde Archivo > Información > Proteger libro > 'Cifrar con contraseña'. Las demás pestañas contienen herramientas de bloqueo de edición, no de cifrado de archivos."
+      },
+      {
+        id: 2,
+        question: "¿Qué algoritmo criptográfico estándar utiliza Excel para cifrar archivos con extensión .xlsx de forma predeterminada desde Excel 2016?",
+        options: [
+          "DES de 56 bits",
+          "RC4 de 40 bits",
+          "AES de 256 bits",
+          "Blowfish de 128 bits"
+        ],
+        correctIndex: 2,
+        explanation: "Las versiones modernas de Microsoft Excel utilizan AES (Advanced Encryption Standard) con llaves de 256 bits, un cifrado sumamente robusto aprobado a nivel global para información confidencial."
+      },
+      {
+        id: 3,
+        question: "Si olvidas o pierdes la contraseña establecida mediante 'Cifrar con contraseña' en Excel, ¿cuál es la solución oficial que ofrece Microsoft?",
+        options: [
+          "No existe solución oficial, ya que Microsoft no puede recuperar ni descifrar el archivo.",
+          "Solicitar el descifrado inmediato a través de la cuenta de Microsoft asociada.",
+          "Abrir el archivo como un archivo .zip y presionar 'Eliminar contraseña'.",
+          "Ejecutar un script de VBA estándar de recuperación integrado en la ayuda de Office."
+        ],
+        correctIndex: 0,
+        explanation: "El cifrado de Excel es irreversible si se pierde la contraseña corporativa o personal. Al utilizar AES de 256 bits, Microsoft no almacena copias de las contraseñas ni posee ninguna puerta trasera de acceso."
+      },
+      {
+        id: 4,
+        question: "¿Cuál es la diferencia fundamental entre 'Proteger hoja' y 'Cifrar con contraseña' en Excel?",
+        options: [
+          "'Proteger hoja' cifra la hoja usando AES, y 'Cifrar con contraseña' solo la oculta a la vista.",
+          "'Proteger hoja' es exclusivo de bases de datos externas de Access asociadas.",
+          "'Proteger hoja' restringe ediciones accidentales de celdas; 'Cifrar con contraseña' restringe completamente la apertura y visualización del archivo.",
+          "Ambas opciones realizan el mismo cifrado matemático, pero en distintos menús."
+        ],
+        correctIndex: 2,
+        explanation: "'Proteger hoja' impide modificaciones involuntarias sobre el contenido o diseño, pero permite que cualquier usuario visualice los datos libremente. Por otro lado, 'Cifrar con contraseña' bloquea la lectura del archivo a cualquier persona sin la contraseña."
+      },
+      {
+        id: 5,
+        question: "Al activar la función 'Proteger hoja', ¿cuál es el estado de bloqueo predeterminado de todas las celdas en Excel?",
+        options: [
+          "Desbloqueadas; el usuario debe elegir cuáles bloquear manualmente.",
+          "Bloqueadas; ninguna celda podrá modificarse a menos que se hayan desbloqueado individualmente antes de proteger la hoja.",
+          "Ocultas; las fórmulas se vuelven invisibles de inmediato.",
+          "Solo lectura condicional, permitiendo fórmulas mas no texto plano."
+        ],
+        correctIndex: 1,
+        explanation: "Por defecto, todas las celdas en un libro de Excel tienen la casilla 'Bloqueada' activa en sus propiedades de formato. Sin embargo, este bloqueo solo surte efecto de seguridad restrictivo una vez que se activa formalmente 'Proteger hoja'."
+      },
+      {
+        id: 6,
+        question: "¿Qué ventaja directa aporta proteger la estructura de un libro de Excel en lugar de usar protección por hoja?",
+        options: [
+          "Impide que se introduzcan datos incorrectos en las celdas utilizando listas.",
+          "Evita la inyección de virus y malware a través de macros VBA.",
+          "Impide que los usuarios agreguen, eliminen, cambien el nombre o muevan las hojas de cálculo del libro.",
+          "Optimiza el procesamiento de cálculo de fórmulas matriciales grandes."
+        ],
+        correctIndex: 2,
+        explanation: "La opción 'Proteger estructura del libro' se enfoca exclusivamente en la organización global de las pestañas de hojas, impidiendo que los usuarios borren, inserten, reorganicen u oculten/desoculten las hojas."
+      },
+      {
+        id: 7,
+        question: "¿Qué vulnerabilidad de seguridad se introduce al guardar un libro de Excel cifrado con el formato heredado .xls (Excel 97-2003)?",
+        options: [
+          "El archivo se corrompe automáticamente a los 30 días de cifrarse.",
+          "Utiliza algoritmos obsoletos y débiles (como RC4 con claves cortas) que pueden descifrarse rápidamente con herramientas automatizadas.",
+          "No permite guardar gráficos dinámicos ni estilos de tablas.",
+          "La contraseña máxima se limita estrictamente a 4 caracteres alfanuméricos."
+        ],
+        correctIndex: 1,
+        explanation: "El formato antiguo (.xls) implementaba un cifrado sumamente débil basado en RC4 que hoy en día es altamente propenso a ataques de fuerza bruta rápidos. El formato moderno .xlsx o .xlsm implementa la especificación de Office Open XML con cifrado seguro de última generación."
+      },
+      {
+        id: 8,
+        question: "Para diseñar una contraseña fuerte al cifrar un archivo crítico de Excel, ¿cuál es la mejor recomendación técnica?",
+        options: [
+          "Usar una palabra conocida de al menos 6 caracteres escrita al revés.",
+          "Emplear una contraseña de al menos 8-12 caracteres que combine mayúsculas, minúsculas, números y símbolos aleatorios.",
+          "Utilizar el nombre del archivo agregando el año corriente al final.",
+          "Escribir únicamente números primos superiores a un millón para evitar análisis matemáticos."
+        ],
+        correctIndex: 1,
+        explanation: "La fuerza de una contraseña radica en su longitud y aleatoriedad. Combinar múltiples tipos de caracteres previene que sea descifrada mediante ataques de diccionario o software de fuerza bruta."
+      },
+      {
+        id: 9,
+        question: "¿Cómo se puede evitar que se visualicen las fórmulas en la barra de fórmulas cuando se protege una hoja de Excel?",
+        options: [
+          "Cambiando el color de fuente del texto a blanco antes de aplicar la seguridad.",
+          "Haciendo clic derecho > Formato de celdas > pestaña Proteger > marcar 'Oculta', y luego proteger la hoja.",
+          "Presionando las teclas CTRL + H repetidamente para colapsar la barra de fórmulas.",
+          "Utilizando la función '=OCULTAR()' en cada celda que posea una fórmula crítica."
+        ],
+        correctIndex: 2,
+        explanation: "Para ocultar fórmulas debes formatear las celdas respectivas, ir a la pestaña 'Proteger', marcar la opción 'Oculta' y finalmente aplicar la protección a la hoja actual."
+      },
+      {
+        id: 10,
+        question: "Respecto a la protección de hojas de Excel mediante contraseñas sencillas, ¿por qué NO debe considerarse un mecanismo de seguridad de nivel militar?",
+        options: [
+          "Porque el procesador consume demasiada RAM para mantener la protección.",
+          "Porque Excel remueve las hojas ocultas al cerrar la sesión automáticamente.",
+          "Porque su objetivo es de control de calidad para prevenir ediciones no planeadas, existiendo herramientas sencillas para remover estas contraseñas de hojas.",
+          "Porque Microsoft desactiva la protección de hojas si se conecta el equipo a internet."
+        ],
+        correctIndex: 2,
+        explanation: "La protección de hojas no cifra la información dentro del archivo, simplemente bloquea la interfaz de usuario en Excel. Quien acceda al archivo crudo en XML puede remover esa propiedad fácilmente. Por ello, la verdadera privacidad confidencial solo se logra con el 'Cifrar con contraseña'."
+      },
+      {
+        id: 11,
+        question: "Al introducir una contraseña en la opción 'Cifrar con contraseña' en Excel, ¿cuál es el comportamiento ante mayúsculas y minúsculas?",
+        options: [
+          "Ignora por completo las mayúsculas para simplificar el proceso al usuario.",
+          "Convierte todas las letras a mayúsculas automáticamente de forma oculta.",
+          "Es estrictamente sensible a mayúsculas y minúsculas (Case-sensitive).",
+          "Solo distingue mayúsculas si la contraseña supera los 15 caracteres."
+        ],
+        correctIndex: 2,
+        explanation: "La encriptación de Excel es completamente sensible a mayúsculas y minúsculas. Un solo carácter con variación de caja resultará en un fallo absoluto de acceso al archivo."
+      },
+      {
+        id: 12,
+        question: "¿Cuál es el procedimiento técnico adecuado para remover una contraseña de apertura de un archivo cifrado de Excel?",
+        options: [
+          "Eliminar el archivo original de la computadora y recuperarlo de la papelera de reciclaje.",
+          "Cambiar la extensión del archivo a '.txt' e iniciar Excel de nuevo.",
+          "Ir a Archivo > Información > Proteger libro > Cifrar con contraseña, borrar la contraseña del cuadro de texto, presionar Aceptar y guardar el archivo.",
+          "Hacer doble clic en la barra de estado de Excel con la tecla Shift presionada."
+        ],
+        correctIndex: 2,
+        explanation: "Para remover la encriptación debes abrir el documento con la clave correcta, regresar al cuadro de diálogo de 'Cifrar con contraseña', borrar los caracteres por completo, presionar Aceptar y guardar el archivo."
+      },
+      {
+        id: 13,
+        question: "¿Qué función te permite definir que solo ciertos usuarios o rangos de celdas se modifiquen mediante contraseñas únicas en una hoja protegida?",
+        options: [
+          "Filtro avanzado con contraseñas cruzadas",
+          "Permitir editar rangos (pestaña Revisar > Proteger)",
+          "Formateo condicional avanzado basado en roles",
+          "Validación de Datos restrictiva de Excel"
+        ],
+        correctIndex: 1,
+        explanation: "La opción 'Permitir editar rangos' te permite crear intervalos específicos de celdas y asignarles contraseñas independientes o permisos de Active Directory, permitiendo que múltiples colaboradores editen solo lo que les corresponde."
+      },
+      {
+        id: 14,
+        question: "¿Qué clase de cifrado se utiliza en la protección de apertura en Excel donde se usa una única clave compartida tanto para encriptar como para desencriptar?",
+        options: [
+          "Cifrado asimétrico de llave pública",
+          "Cifrado por sustitución de César",
+          "Cifrado simétrico",
+          "Cifrado cuántico de canal nulo"
+        ],
+        correctIndex: 2,
+        explanation: "Al requerir la misma clave exacta para cifrar y descifrar el documento, Excel emplea un sistema de criptografía simétrica para asegurar el óptimo rendimiento en el procesamiento del archivo."
+      },
+      {
+        id: 15,
+        question: "¿Cómo se puede configurar un archivo de Excel para sugerir formalmente que se abra únicamente en modo 'Solo lectura'?",
+        options: [
+          "Desactivando las funciones de guardado automático de la nube.",
+          "Yendo a Guardar como > Herramientas > Opciones generales > marcar la casilla 'Se recomienda sólo lectura'.",
+          "Cerrando todas las aplicaciones activas de Office de fondo.",
+          "Utilizando la función matemática '=SOLO_LECTURA()'."
+        ],
+        correctIndex: 1,
+        explanation: "A través del diálogo Guardar como, en Opciones Generales, puedes forzar la advertencia de que el archivo debe ser abierto preferiblemente en modo Solo Lectura, previniendo sobreescrituras descuidadas."
+      },
+      {
+        id: 16,
+        question: "¿Qué extensión posee un libro de Excel habilitado para macros que a su vez admite ser cifrado con seguridad criptográfica?",
+        options: [
+          ".csv",
+          ".xltx",
+          ".xlsm",
+          ".xlsx"
+        ],
+        correctIndex: 2,
+        explanation: "La extensión .xlsm corresponde a libros habilitados para macros de Excel, los cuales soportan el cifrado completo con contraseña del mismo modo que los archivos tradicionales .xlsx."
+      },
+      {
+        id: 17,
+        question: "¿Qué plataforma de Microsoft en la nube permite automatizar políticas corporativas de protección, etiquetado y cifrado persistente en Excel?",
+        options: [
+          "Windows Defender Firewall",
+          "Microsoft Purview Information Protection (antes AIP)",
+          "Administrador de dispositivos de Office",
+          "Consola de CMD avanzada de Azure"
+        ],
+        correctIndex: 1,
+        explanation: "Microsoft Purview permite clasificar y proteger datos sensibles en documentos Office mediante el etiquetado de confidencialidad, aplicando restricciones de visualización y edición en tiempo real."
+      },
+      {
+        id: 18,
+        question: "¿Qué ocurre con el cifrado por contraseña de un archivo de Excel al cargarlo en un servicio de almacenamiento como OneDrive?",
+        options: [
+          "Se desencripta automáticamente para permitir una indexación global sin clave.",
+          "OneDrive rechaza el archivo de inmediato catalogándolo como archivo corrupto.",
+          "Se mantiene cifrado en tránsito y en reposo, y los usuarios requerirán la contraseña para abrirlo.",
+          "Se duplica el peso del archivo al añadir metadatos extras de seguridad."
+        ],
+        correctIndex: 2,
+        explanation: "El cifrado viaja de forma nativa e integrada en la arquitectura del archivo de Excel. Al almacenarse en OneDrive, sigue requiriendo la contraseña para la apertura por parte de cualquier colaborador."
+      },
+      {
+        id: 19,
+        question: "¿Para qué sirve incorporar una firma digital de confianza (como una ID digital) a un documento de Excel en conjunto con la seguridad?",
+        options: [
+          "Aumenta la velocidad de ejecución de las fórmulas lógicas complejas.",
+          "Garantiza el origen y la identidad del autor del documento, además de certificar que el archivo no ha sido alterado desde que se firmó.",
+          "Elimina la necesidad de aplicar contraseñas de apertura.",
+          "Sustituye por completo al motor de antivirus local del sistema."
+        ],
+        correctIndex: 1,
+        explanation: "La firma digital proporciona el beneficio del no repudio y de la integridad de los datos. Si alguien altera el contenido del Excel en tránsito, la firma digital se rompe inmediatamente y alerta al destinatario."
+      },
+      {
+        id: 20,
+        question: "¿Cuál de las siguientes es considerada la mejor práctica de seguridad para gestionar múltiples contraseñas de tus libros confidenciales de Excel?",
+        options: [
+          "Guardarlas en un documento de texto sin cifrar en el escritorio con el nombre 'claves.txt'.",
+          "Utilizar un gestor de contraseñas dedicado y altamente seguro que requiera autenticación multifactor.",
+          "Utilizar siempre la misma contraseña estándar para todos los libros de Excel creados.",
+          "Escribirlas en un papel adhesivo pegado al costado de la pantalla de trabajo corporativa."
+        ],
+        correctIndex: 1,
+        explanation: "Un administrador de contraseñas seguro encripta tus claves y te ayuda a evitar el uso repetido de la misma contraseña en diferentes entornos, reduciendo drásticamente el riesgo de un compromiso de seguridad masivo."
+      }
+    ];
+
+    // Variables de Estado de la Aplicación
+    let currentQuestionIndex = 0;
+    let userAnswers = Array(20).fill(null); // Guarda el índice seleccionado por el usuario
+    let startTime = 0;
+    let timerInterval = null;
+    let totalSeconds = 0;
+
+    // Inicialización del simulador
+    window.onload = function() {
+      // Registrar iconos de Lucide
+      lucide.createIcons();
+    };
+
+    // Formatear tiempo en MM:SS
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const secs = (seconds % 60).toString().padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    // Temporizador del juego
+    function startTimer() {
+      totalSeconds = 0;
+      document.getElementById('quiz-timer').innerText = "00:00";
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        totalSeconds++;
+        document.getElementById('quiz-timer').innerText = formatTime(totalSeconds);
+      }, 1000);
+    }
+
+    // Iniciar el Cuestionario
+    function startQuiz() {
+      currentQuestionIndex = 0;
+      userAnswers = Array(20).fill(null);
+      
+      document.getElementById('screen-welcome').classList.add('hidden');
+      document.getElementById('screen-quiz').classList.remove('hidden');
+      
+      startTimer();
+      renderQuestion();
+    }
+
+    // Dibujar Pregunta Actual
+    function renderQuestion() {
+      const q = database[currentQuestionIndex];
+      
+      // Actualizar encabezados
+      document.getElementById('quiz-badge').innerText = `Pregunta ${currentQuestionIndex + 1} de 20`;
+      
+      // Actualizar progreso
+      const progressPercent = ((currentQuestionIndex + 1) / 20) * 100;
+      document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+      // Texto de la pregunta
+      document.getElementById('question-text').innerText = q.question;
+
+      // Renderizar Opciones de Respuesta
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach((optionText, index) => {
+        const isSelected = userAnswers[currentQuestionIndex] === index;
+        
+        const optionButton = document.createElement('button');
+        optionButton.type = 'button';
+        optionButton.onclick = () => selectOption(index);
+        optionButton.className = `w-full text-left p-4 rounded-xl border transition-all flex items-center justify-between group ${
+          isSelected 
+            ? 'bg-emerald-50 border-emerald-500 text-emerald-900 font-medium shadow-md shadow-emerald-500/5' 
+            : 'bg-white border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-50'
+        }`;
+
+        // Contenido izquierdo: letra de opción y texto
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'flex items-center gap-3';
+
+        const letterSpan = document.createElement('span');
+        letterSpan.className = `w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
+          isSelected 
+            ? 'bg-emerald-600 text-white' 
+            : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200 group-hover:text-slate-700'
+        }`;
+        letterSpan.innerText = String.fromCharCode(65 + index); // A, B, C, D
+
+        const textSpan = document.createElement('span');
+        textSpan.className = 'text-sm md:text-base leading-relaxed';
+        textSpan.innerText = optionText;
+
+        contentDiv.appendChild(letterSpan);
+        contentDiv.appendChild(textSpan);
+        optionButton.appendChild(contentDiv);
+
+        // Icono de estado derecho
+        if (isSelected) {
+          const checkIcon = document.createElement('div');
+          checkIcon.className = 'text-emerald-600 shrink-0 ml-2';
+          checkIcon.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5"></i>`;
+          optionButton.appendChild(checkIcon);
+        }
+
+        optionsContainer.appendChild(optionButton);
+      });
+
+      // Actualizar botones de navegación
+      const btnPrev = document.getElementById('btn-prev');
+      if (currentQuestionIndex === 0) {
+        btnPrev.classList.add('hidden');
+      } else {
+        btnPrev.classList.remove('hidden');
+      }
+
+      // Habilitar / deshabilitar botón Siguiente según selección
+      const btnNext = document.getElementById('btn-next');
+      const nextSpan = btnNext.querySelector('span');
+      const nextIcon = btnNext.querySelector('i');
+
+      if (currentQuestionIndex === 19) {
+        nextSpan.innerText = "Finalizar Cuestionario";
+        btnNext.className = "w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-md shadow-emerald-600/10 cursor-pointer";
+      } else {
+        nextSpan.innerText = "Siguiente";
+        btnNext.className = userAnswers[currentQuestionIndex] !== null
+          ? "w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-3 rounded-xl flex items-center justify-center gap-1.5 transition-all shadow-md shadow-emerald-600/10 cursor-pointer"
+          : "w-full sm:w-auto bg-slate-300 text-slate-500 cursor-not-allowed font-semibold px-6 py-3 rounded-xl flex items-center justify-center gap-1.5 transition-all";
+      }
+
+      if (userAnswers[currentQuestionIndex] !== null) {
+        btnNext.removeAttribute('disabled');
+      } else {
+        btnNext.setAttribute('disabled', 'true');
+      }
+
+      lucide.createIcons();
+    }
+
+    // Seleccionar una opción
+    function selectOption(index) {
+      userAnswers[currentQuestionIndex] = index;
+      renderQuestion();
+    }
+
+    // Ir a la pregunta anterior
+    function prevQuestion() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        renderQuestion();
+      }
+    }
+
+    // Ir a la siguiente pregunta / Finalizar
+    function nextQuestion() {
+      if (userAnswers[currentQuestionIndex] === null) return;
+
+      if (currentQuestionIndex < 19) {
+        currentQuestionIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    // Calcular Resultados y Mostrar Pantalla de Resultados
+    function finishQuiz() {
+      clearInterval(timerInterval);
+      
+      // Contar aciertos y errores
+      let correctCount = 0;
+      let incorrectCount = 0;
+
+      database.forEach((question, index) => {
+        if (userAnswers[index] === question.correctIndex) {
+          correctCount++;
+        } else {
+          incorrectCount++;
+        }
+      });
+
+      // Porcentajes
+      const correctPct = Math.round((correctCount / 20) * 100);
+      const incorrectPct = Math.round((incorrectCount / 20) * 100);
+      
+      // Nota sobre base 10 (ej: 18 de 20 es un 9.0)
+      const finalScore = ((correctCount / 20) * 10).toFixed(1);
+
+      // Actualizar datos en el DOM
+      document.getElementById('stat-correct').innerText = correctCount;
+      document.getElementById('pct-correct').innerText = `${correctPct}% del total`;
+
+      document.getElementById('stat-incorrect').innerText = incorrectCount;
+      document.getElementById('pct-incorrect').innerText = `${incorrectPct}% del total`;
+
+      document.getElementById('stat-time').innerText = formatTime(totalSeconds);
+      document.getElementById('stat-score').innerText = finalScore;
+
+      // Actualizar barras comparativas visuales
+      document.getElementById('bar-correct').style.width = `${correctPct}%`;
+      document.getElementById('bar-incorrect').style.width = `${incorrectPct}%`;
+      document.getElementById('bar-summary').innerText = `${correctCount} respuestas correctas / ${incorrectCount} errores`;
+
+      // Icono de estado general según puntaje
+      const iconContainer = document.getElementById('results-icon-container');
+      const iconEl = document.getElementById('results-icon');
+      const headlineEl = document.getElementById('results-headline');
+
+      if (correctCount >= 18) {
+        iconContainer.className = "w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-emerald-100 text-emerald-600";
+        iconEl.setAttribute('data-lucide', 'award');
+        headlineEl.innerText = "¡Excelente, Experto de ExcelCrypt!";
+      } else if (correctCount >= 12) {
+        iconContainer.className = "w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-blue-100 text-blue-600";
+        iconEl.setAttribute('data-lucide', 'check-check');
+        headlineEl.innerText = "¡Buen Trabajo! Has Aprobado";
+      } else {
+        iconContainer.className = "w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 bg-amber-100 text-amber-600";
+        iconEl.setAttribute('data-lucide', 'alert-circle');
+        headlineEl.innerText = "Requiere Práctica Adicional";
+      }
+
+      // Estampa de tiempo
+      const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+      document.getElementById('results-timestamp').innerText = `Evaluado el: ${new Date().toLocaleDateString('es-ES', options)}`;
+
+      // Ocultar Quiz y Mostrar Resultados
+      document.getElementById('screen-quiz').classList.add('hidden');
+      document.getElementById('screen-results').classList.remove('hidden');
+      
+      lucide.createIcons();
+    }
+
+    // Construir la Lista de Revisión Detallada de Preguntas
+    function viewReview() {
+      const reviewList = document.getElementById('review-list');
+      reviewList.innerHTML = '';
+
+      database.forEach((q, index) => {
+        const userAnswerIndex = userAnswers[index];
+        const isCorrect = userAnswerIndex === q.correctIndex;
+
+        const reviewCard = document.createElement('div');
+        reviewCard.className = `p-5 rounded-xl border ${
+          isCorrect ? 'bg-emerald-50/50 border-emerald-100' : 'bg-rose-50/50 border-rose-100'
+        }`;
+
+        // Encabezado de la revisión (Pregunta X + Estado)
+        const headerDiv = document.createElement('div');
+        headerDiv.className = "flex justify-between items-start gap-4 mb-3";
+
+        const titleDiv = document.createElement('div');
+        titleDiv.className = "flex items-center gap-2";
+        
+        const indexSpan = document.createElement('span');
+        indexSpan.className = "text-xs font-bold text-slate-400 uppercase tracking-wide";
+        indexSpan.innerText = `Pregunta ${index + 1}`;
+        
+        titleDiv.appendChild(indexSpan);
+
+        const badgeSpan = document.createElement('span');
+        badgeSpan.className = `text-xs px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1 ${
+          isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+        }`;
+        badgeSpan.innerHTML = isCorrect 
+          ? `<i data-lucide="check" class="w-3.5 h-3.5"></i> Correcta` 
+          : `<i data-lucide="x" class="w-3.5 h-3.5"></i> Incorrecta`;
+
+        headerDiv.appendChild(titleDiv);
+        headerDiv.appendChild(badgeSpan);
+        reviewCard.appendChild(headerDiv);
+
+        // Texto de la pregunta
+        const qText = document.createElement('h4');
+        qText.className = "font-bold text-slate-800 text-base mb-4 leading-snug";
+        qText.innerText = q.question;
+        reviewCard.appendChild(qText);
+
+        // Lista interna de opciones mostrando acierto / desacierto
+        const optContainer = document.createElement('div');
+        optContainer.className = "space-y-2 mb-4 text-sm";
+
+        q.options.forEach((optText, oIdx) => {
+          const isUserChoice = oIdx === userAnswerIndex;
+          const isCorrectChoice = oIdx === q.correctIndex;
+
+          const optDiv = document.createElement('div');
+          
+          let styleClass = "p-3 rounded-lg border flex items-center gap-2 ";
+          let statusIcon = "";
+
+          if (isCorrectChoice) {
+            styleClass += "bg-emerald-100 border-emerald-300 text-emerald-950 font-medium";
+            statusIcon = `<i data-lucide="check" class="w-4 h-4 text-emerald-700 shrink-0"></i>`;
+          } else if (isUserChoice && !isCorrect) {
+            styleClass += "bg-rose-100 border-rose-300 text-rose-950 font-medium";
+            statusIcon = `<i data-lucide="x" class="w-4 h-4 text-rose-700 shrink-0"></i>`;
+          } else {
+            styleClass += "bg-white border-slate-200 text-slate-500 opacity-70";
+            statusIcon = `<span class="w-4 h-4 shrink-0"></span>`;
+          }
+
+          optDiv.className = styleClass;
+          optDiv.innerHTML = `
+            ${statusIcon}
+            <span class="font-semibold text-xs text-slate-400 mr-1">${String.fromCharCode(65 + oIdx)})</span>
+            <span class="break-words">${optText}</span>
+            ${isUserChoice ? '<span class="text-xs font-semibold bg-black/5 px-2 py-0.5 rounded ml-auto shrink-0 text-slate-700">Tu elección</span>' : ''}
+          `;
+
+          optContainer.appendChild(optDiv);
+        });
+
+        reviewCard.appendChild(optContainer);
+
+        // Explicación didáctica
+        const explDiv = document.createElement('div');
+        explDiv.className = "p-3.5 bg-slate-100/60 border-l-4 border-slate-400 rounded-r-lg text-xs md:text-sm text-slate-600 leading-relaxed";
+        explDiv.innerHTML = `<strong>Explicación:</strong> ${q.explanation}`;
+        reviewCard.appendChild(explDiv);
+
+        reviewList.appendChild(reviewCard);
+      });
+
+      // Transición de pantalla
+      document.getElementById('screen-results').classList.add('hidden');
+      document.getElementById('screen-review').classList.remove('hidden');
+
+      lucide.createIcons();
+    }
+
+    // Regresar a la pantalla de resultados desde la revisión
+    function backToResults() {
+      document.getElementById('screen-review').classList.add('hidden');
+      document.getElementById('screen-results').classList.remove('hidden');
+    }
+
+    // Reiniciar Simulador
+    function resetQuiz() {
+      document.getElementById('screen-results').classList.add('hidden');
+      document.getElementById('screen-review').classList.add('hidden');
+      document.getElementById('screen-welcome').classList.remove('hidden');
+    }
+  </script>
+</body>
